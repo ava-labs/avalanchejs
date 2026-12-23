@@ -2,10 +2,16 @@ import { bytesToHex, concatBytes, hexToBytes } from '@noble/hashes/utils';
 import { add0x, strip0x } from 'micro-eth-signer';
 
 export function bufferToBigInt(buf: Uint8Array) {
+  if (buf.length === 0) {
+    return 0n;
+  }
   return BigInt(bufferToHex(buf));
 }
 
 export function bufferToNumber(buf: Uint8Array) {
+  if (buf.length === 0) {
+    return 0;
+  }
   return Number.parseInt(bytesToHex(buf), 16);
 }
 

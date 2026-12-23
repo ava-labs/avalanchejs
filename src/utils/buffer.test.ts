@@ -112,3 +112,13 @@ describe('hammingWeight()', () => {
     expect(hammingWeight(new Uint8Array([3, 3]))).toBe(4);
   });
 });
+
+describe('empty buffer conversions', () => {
+  it('bufferToBigInt returns 0n for empty Uint8Array', () => {
+    expect(bufferToBigInt(new Uint8Array(0))).toEqual(0n);
+  });
+
+  it('bufferToNumber returns 0 for empty Uint8Array', () => {
+    expect(bufferToNumber(new Uint8Array(0))).toEqual(0);
+  });
+});
