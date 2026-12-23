@@ -77,6 +77,39 @@ describe('AVMBuilder', () => {
     expect(importTx.ins[0].utxoID.ID()).toEqual(utxos[2].ID());
   });
 
+  it('importTx sorts outputs by asset ID', () => {
+    const toAddress = hexToBuffer('0x5432112345123451234512');
+    // testAvaxAssetID sorts between these two
+    const lowAssetId = Id.fromHex('0x' + '01'.repeat(32));
+    const highAssetId = Id.fromHex('0x' + 'ff'.repeat(32));
+    const assetUtxo = (assetId: Id, outputIndex: number) =>
+      new Utxo(
+        new UTXOID(Id.fromHex('0x' + '22'.repeat(32)), new Int(outputIndex)),
+        assetId,
+        new TransferOutput(
+          new BigIntPr(7n),
+          OutputOwners.fromNative([testOwnerXAddress.toBytes()]),
+        ),
+      );
+
+    const tx = newImportTx(
+      testContext,
+      testContext.pBlockchainID,
+      [assetUtxo(highAssetId, 0), ...utxos, assetUtxo(lowAssetId, 1)],
+      [toAddress],
+      [testOwnerXAddress.toBytes()],
+    );
+
+    const { baseTx } = tx.getTx() as ImportTx;
+    const outputs = baseTx.outputs as TransferableOutput[];
+
+    expect(outputs.map((output) => output.assetId)).toEqual([
+      lowAssetId,
+      testAvaxAssetID,
+      highAssetId,
+    ]);
+  });
+
   it('importTx no utxos available', async () => {
     const toAddress = hexToBuffer('0x5432112345123451234512');
     utxos.pop();

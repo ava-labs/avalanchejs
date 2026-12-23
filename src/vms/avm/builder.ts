@@ -109,6 +109,7 @@ export function newImportTx(
       ),
     );
   });
+  inputOutputs.changeOutputs.sort(compareTransferableOutputs);
 
   return new UnsignedTx(
     new ImportTx(
